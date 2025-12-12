@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Dehnungen & Doppelungen – Hör gut zu und schreibe!</title>
+<style>
+  :root {
+    font-family: "Comic Sans MS", "Segoe UI", sans-serif;
+    background: #eef2ff;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app {
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    padding: 2rem 2.5rem;
+    max-width: 640px;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  h1 {
+    margin-top: 0;
+    font-size: 1.8rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    color: #4b5563;
+    margin-bottom: 0.8rem;
+  }
+  .hidden { display:none; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .mode-btn {
+    padding: 0.8rem 0.6rem;
+    border-radius: 14px;
+    border: 2px solid #d1d5db;
+    background: #f9fafb;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease,
+                border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .mode-btn.selected {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 5px 15px rgba(37,99,235,0.35);
+  }
+  .mode-btn:active { transform: translateY(1px); }
+
+  .start-info {
+    font-size: 0.85rem;
+    color: #6b7280;
+    min-height: 1.2rem;
+  }
+
+  .primary-btn {
+    margin-top: 0.9rem;
+    padding: 0.7rem 1.1rem;
+    font-size: 1.05rem;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    font-weight: 600;
+    transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.2s ease;
+  }
+  .primary-btn:hover { background: #1d4ed8; }
+  .primary-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .primary-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Wort-Anzeige */
+  .word {
+    font-family: "Comic Sans MS", sans-serif;
+    font-size: 3.4rem;
+    letter-spacing: 0.16em;
+    margin: 1rem 0 0.6rem;
+  }
+
+  #speak-btn {
+    padding:0.6rem 1rem;
+    font-size:1rem;
+    border-radius:10px;
+    cursor:pointer;
+    border:1px solid #c7d2fe;
+    background:#eef2ff;
+    margin-bottom: 0.5rem;
+  }
+  #speak-btn:hover { background:#e0e7ff; }
+
+  .pattern-info {
+    font-size: 0.9rem;
+    color: #6b7280;
+  }
+
+  .letters {
+    margin-top: 1.2rem;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: .5rem;
+  }
+  .letter-btn {
+    font-family: "Comic Sans MS", sans-serif;
+    padding: 0.65rem;
+    border-radius: 10px;
+    background: #e0e7ff;
+    border: 2px solid #c7d2fe;
+    cursor: pointer;
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  .letter-btn:hover { background:#c7d2fe; }
+  .letter-btn:disabled {
+    opacity: .5;
+    cursor: default;
+  }
+
+  .feedback {
+    min-height: 1.4rem;
+    font-size: 1.2rem;
+    margin-top: .8rem;
+    font-weight: 600;
+  }
+  .ok { color:#15803d; }
+  .err { color:#b91c1c; }
+
+  #finish-btn {
+    margin-top: 1.2rem;
+    padding: .8rem 1rem;
+    font-size: 1.2rem;
+    border-radius: 12px;
+    cursor: pointer;
+    border: none;
+    background: #22c55e;
+    color: #fff;
+    font-weight: 600;
+  }
+  #finish-btn:disabled {
+    background:#9ca3af;
+    cursor:not-allowed;
+  }
+
+  .stats {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: #374151;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>Dehnungen & Doppelungen</h1>
+  <p class="subtitle">
+    Hör gut zu und schreibe, was du hörst.<br>
+    Wähle zuerst, ob du Dehnungen oder Doppelungen üben möchtest.
+  </p>
+
+  <!-- STARTSCREEN -->
+  <div id="start-screen">
+    <div class="mode-grid" id="mode-grid">
+      <button type="button" class="mode-btn" data-mode="dehnung">
+        Dehnungen (ie, ee, eh, ieh)
+      </button>
+      <button type="button" class="mode-btn" data-mode="doppel">
+        Doppelungen (mm, nn, tt … oder keine)
+      </button>
+    </div>
+    <div class="start-info" id="start-info"></div>
+    <button id="start-btn" class="primary-btn" disabled>Los geht's!</button>
+  </div>
+
+  <!-- QUIZSCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="word" id="word-display">_</div>
+    <button id="speak-btn">🔊 Noch einmal hören</button>
+    <div class="pattern-info" id="pattern-info"></div>
+
+    <div class="letters" id="letters"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <button id="finish-btn" class="hidden">Fertig ✔</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Daten: Dehnungen & Doppelungen ---------- */
+
+/* Dehnungen: Vorlage mit _ an der Stelle des Dehnungs-Musters.
+   Muster wird dort eingesetzt: template.replace('_', pattern)
+   Gemischt: Nomen & Verben (alles in Kleinbuchstaben gespeichert) */
+const DEHNUNG_ITEMS = [
+  { template: "l_be", pattern: "ie" },   // liebe
+  { template: "t_re", pattern: "ie" },   // tiere
+  { template: "b_ne", pattern: "ie" },   // biene
+  { template: "fl_ge", pattern: "ie" },  // fliege
+  { template: "s_en", pattern: "eh" },   // sehen
+  { template: "g_en", pattern: "eh" },   // gehen
+  { template: "st_en", pattern: "eh" },  // stehen
+  { template: "z_en", pattern: "ieh" },  // ziehen
+  { template: "v_h", pattern: "ieh" },   // vieh
+  { template: "m_er", pattern: "ee" },   // meer
+  { template: "f_e", pattern: "ee" },    // fee
+  { template: "s_e", pattern: "ee" },    // see
+  { template: "b_ren", pattern: "ee" },  // beeren
+  { template: "sch_ne", pattern: "ee" }, // schnee
+  { template: "sp_len", pattern: "ie" }  // spielen
+];
+
+/* mögliche Dehnungs-Muster für Antwort-Buttons */
+const DEHNUNG_PATTERNS = ["ie", "i", "ih", "ee", "eh", "ieh"];
+
+/* Doppelungen: Vorlage mit _ an der Stelle des (einfachen oder doppelten) Konsonanten-Musters.
+   Gemischt: Wörter mit Doppelung und Wörter, wo EINZEL-Konsonant korrekt ist. */
+const DOPPEL_ITEMS = [
+  { template: "so_er", pattern: "mm" },  // sommer
+  { template: "so_e",  pattern: "nn" },  // sonne
+  { template: "ka_e",  pattern: "nn" },  // kanne
+  { template: "to_e",  pattern: "nn" },  // tonne
+  { template: "mu_er", pattern: "tt" },  // mutter
+  { template: "mi_e",  pattern: "tt" },  // mitte
+  { template: "ba_",   pattern: "ll" },  // ball
+  { template: "ho_e",  pattern: "ll" },  // holle (wie „Frau Holle“) – orthographisch ok
+  { template: "ha_e",  pattern: "s"  },  // hase (keine Doppelung)
+  { template: "na_e",  pattern: "m"  },  // name (keine Doppelung)
+  { template: "ro_e",  pattern: "s"  }   // rose (keine Doppelung)
+];
+
+/* Mögliche Konsonanten-Muster generisch */
+const DOUBLE_PATTERNS = ["mm","nn","tt","ll","rr","pp","ss","bb","dd","kk"];
+const SINGLE_PATTERNS = ["m","n","t","l","r","p","s","b","d","k"];
+
+/* ---------- Allgemeine Variablen ---------- */
+
+const TARGET_CORRECT = 20;
+
+let mode = null;             // "dehnung" oder "doppel"
+let correctCount = 0;
+
+let currentItem = null;      // {template, pattern}
+let currentWord = "";        // vollständiges Wort
+let freeze = false;          // während Lesepause keine Eingabe
+
+/* ---------- DOM ---------- */
+const startScreen  = document.getElementById("start-screen");
+const quizScreen   = document.getElementById("quiz-screen");
+const modeGrid     = document.getElementById("mode-grid");
+const startInfo    = document.getElementById("start-info");
+const startBtn     = document.getElementById("start-btn");
+
+const wordDisplay  = document.getElementById("word-display");
+const lettersDiv   = document.getElementById("letters");
+const feedback     = document.getElementById("feedback");
+const patternInfo  = document.getElementById("pattern-info");
+const stats        = document.getElementById("stats");
+const speakBtn     = document.getElementById("speak-btn");
+const finishBtn    = document.getElementById("finish-btn");
+
+/* ---------- Hilfsfunktionen ---------- */
+
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang  = "de-DE";
+  u.rate  = 0.75;
+  speechSynthesis.speak(u);
+}
+
+/* Anfangshinweis einmal sprechen */
+setTimeout(() => {
+  speak("Hör gut zu und schreibe, was du hörst.");
+}, 700);
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+/* Erstes Zeichen des Wortes groß schreiben */
+function capitalize(word) {
+  if (!word) return word;
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/* Template -> Anzeige mit Unterstrich */
+function displayFromTemplate(template) {
+  let t = template.replace("_", "_");
+  // ersten Buchstaben groß
+  if (t.length > 0) {
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  return t;
+}
+
+/* Vollständiges Wort + Hervorhebung des Musters */
+function buildHighlightedWord(template, pattern) {
+  const full = template.replace("_", pattern);
+  const lower = full.toLowerCase();
+  const idx = lower.indexOf(pattern.toLowerCase());
+  if (idx === -1) {
+    // Rückfall: nur groß schreiben
+    return capitalize(lower);
+  }
+  let html = "";
+  for (let i = 0; i < lower.length; ) {
+    if (i === idx) {
+      let chunk = lower.slice(i, i + pattern.length);
+      if (i === 0) {
+        chunk = chunk.charAt(0).toUpperCase() + chunk.slice(1);
+      }
+      html += `<span style="color:#16a34a;">${chunk}</span>`;
+      i += pattern.length;
+    } else {
+      let ch = lower[i];
+      if (i === 0) ch = ch.toUpperCase();
+      html += ch;
+      i += 1;
+    }
+  }
+  return html;
+}
+
+/* ---------- Startbildschirm-Logik ---------- */
+
+modeGrid.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const m = btn.dataset.mode;
+    mode = (mode === m) ? null : m;
+    modeGrid.querySelectorAll(".mode-btn").forEach(b => {
+      b.classList.toggle("selected", b.dataset.mode === mode);
+    });
+    updateStartState();
+  });
+});
+
+function updateStartState() {
+  if (!mode) {
+    startInfo.textContent = "Bitte wähle: Dehnungen oder Doppelungen.";
+    startBtn.disabled = true;
+    return;
+  }
+  if (mode === "dehnung") {
+    startInfo.textContent = "Du übst Wörter mit Dehnungen: ie, ee, eh, ieh.";
+  } else {
+    startInfo.textContent = "Du übst Wörter mit Doppelungen oder ohne Doppelung.";
+  }
+  startBtn.disabled = false;
+}
+
+startBtn.addEventListener("click", () => {
+  correctCount = 0;
+  feedback.textContent = "";
+  feedback.className   = "feedback";
+  finishBtn.classList.add("hidden");
+  stats.textContent = "Richtige Wörter: 0 / " + TARGET_CORRECT;
+
+  startScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+
+  nextItem();
+});
+
+/* ---------- Aufgaben-Generator ---------- */
+
+function pickItem() {
+  if (mode === "dehnung") {
+    return DEHNUNG_ITEMS[randInt(0, DEHNUNG_ITEMS.length - 1)];
+  } else {
+    return DOPPEL_ITEMS[randInt(0, DOPPEL_ITEMS.length - 1)];
+  }
+}
+
+function nextItem() {
+  freeze = false;
+  feedback.textContent = "";
+  feedback.className   = "feedback";
+
+  currentItem = pickItem();
+  const { template, pattern } = currentItem;
+
+  currentWord = template.replace("_", pattern);
+
+  // Wort mit Lücke anzeigen
+  wordDisplay.textContent = displayFromTemplate(template);
+
+  // Infozeile
+  if (mode === "dehnung") {
+    patternInfo.textContent = "Achte auf die richtige Dehnung: ie, ee, eh oder ieh.";
+  } else {
+    patternInfo.textContent = "Achte auf Doppelungen (mm, nn, tt …) – oder ob es keine braucht.";
+  }
+
+  // Wort vorlesen
+  speak(capitalize(currentWord));
+
+  // Antwort-Buttons erstellen
+  generateButtons(pattern);
+}
+
+function generateButtons(correctPattern) {
+  lettersDiv.innerHTML = "";
+  let options = [correctPattern];
+
+  if (mode === "dehnung") {
+    // Dehnungs-Aufgabe: Muster aus DEHNUNG_PATTERNS
+    let pool = DEHNUNG_PATTERNS.filter(p => p !== correctPattern);
+    while (options.length < 4 && pool.length > 0) {
+      const idx = randInt(0, pool.length - 1);
+      const cand = pool.splice(idx, 1)[0];
+      if (!options.includes(cand)) {
+        options.push(cand);
+      }
+    }
+  } else {
+    // Doppelungs-Aufgabe
+    const pat = correctPattern;
+    if (pat.length === 2 && pat[0] === pat[1]) {
+      // richtige Doppelung, z.B. mm
+      const single = pat[0];
+      if (!options.includes(single)) options.push(single);
+      // weitere Varianten
+      let pool = DOUBLE_PATTERNS.concat(SINGLE_PATTERNS).filter(p => p !== pat && p !== single);
+      while (options.length < 4 && pool.length > 0) {
+        const idx = randInt(0, pool.length - 1);
+        const cand = pool.splice(idx, 1)[0];
+        if (!options.includes(cand)) {
+          options.push(cand);
+        }
+      }
+    } else {
+      // richtige Einzelkonsonanten, z.B. s in „Hase“ oder m in „Name“
+      const dbl = pat + pat;
+      if (!options.includes(dbl)) options.push(dbl);
+      let pool = SINGLE_PATTERNS.concat(DOUBLE_PATTERNS).filter(p => p !== pat && p !== dbl);
+      while (options.length < 4 && pool.length > 0) {
+        const idx = randInt(0, pool.length - 1);
+        const cand = pool.splice(idx, 1)[0];
+        if (!options.includes(cand)) {
+          options.push(cand);
+        }
+      }
+    }
+  }
+
+  // falls aus irgendeinem Grund weniger, auffüllen
+  while (options.length < 4) {
+    const fallbackList = mode === "dehnung" ? DEHNUNG_PATTERNS : SINGLE_PATTERNS.concat(DOUBLE_PATTERNS);
+    const cand = fallbackList[randInt(0, fallbackList.length - 1)];
+    if (!options.includes(cand)) options.push(cand);
+  }
+
+  // mischen
+  options.sort(() => Math.random() - 0.5);
+
+  options.forEach(pat => {
+    const btn = document.createElement("button");
+    btn.className = "letter-btn";
+    btn.textContent = pat;
+    btn.dataset.pattern = pat;
+    btn.onclick = () => {
+      if (freeze) return;
+      handleChoice(pat, btn);
+    };
+    lettersDiv.appendChild(btn);
+  });
+}
+
+/* ---------- Antwort-Handling ---------- */
+
+function handleChoice(chosenPattern, btn) {
+  if (!currentItem || freeze) return;
+
+  const correctPattern = currentItem.pattern;
+
+  if (chosenPattern === correctPattern) {
+    correctCount++;
+    feedback.textContent = "Richtig! 👍 Lies das Wort.";
+    feedback.classList.add("ok");
+    // Buttons sperren
+    Array.from(lettersDiv.querySelectorAll("button")).forEach(b => b.disabled = true);
+    freeze = true;
+
+    // Wort mit grün markiertem Muster anzeigen
+    wordDisplay.innerHTML = buildHighlightedWord(currentItem.template, correctPattern);
+
+    // Wort nochmal vorlesen
+    speak(capitalize(currentWord));
+
+    stats.textContent = `Richtige Wörter: ${correctCount} / ${TARGET_CORRECT}`;
+
+    if (correctCount >= TARGET_CORRECT) {
+      setTimeout(() => endGame(), 5000);
+    } else {
+      setTimeout(() => nextItem(), 5000);
+    }
+  } else {
+    // falsche Variante verschwindet
+    btn.remove();
+    feedback.textContent = "Versuch es noch einmal.";
+    feedback.classList.remove("ok");
+    feedback.classList.add("err");
+  }
+}
+
+/* ---------- Spielende & LearningView ---------- */
+
+function endGame() {
+  feedback.textContent = "Super gemacht! 🎉";
+  feedback.classList.remove("err");
+  feedback.classList.add("ok");
+  lettersDiv.innerHTML = "";
+  patternInfo.textContent = "";
+  wordDisplay.textContent = "Toll gearbeitet!";
+
+  finishBtn.classList.remove("hidden");
+  finishBtn.disabled = false;
+  finishBtn.textContent = "Fertig ✔";
+
+  finishBtn.onclick = () => {
+    finishBtn.disabled = true;
+    finishBtn.textContent = "Erledigt ✔";
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage("AppSolved", "*");
+      }
+    } catch (e) {
+      console.warn("LearningView-AppSolved nicht möglich:", e);
+    }
+  };
+}
+
+/* ---------- Noch einmal hören ---------- */
+
+speakBtn.onclick = () => {
+  if (!currentWord) return;
+  speak(capitalize(currentWord));
+};
+</script>
+</body>
+</html>
